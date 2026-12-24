@@ -40,6 +40,7 @@ export type Overview = {
   testSize: number;
   trainFaultRate: number;
   accuracy: { neuralNetwork: number; knnOriginal: number; knnPca: number; alwaysNoFault: number };
+  faults: Record<keyof Overview['accuracy'], { caught: number; missed: number; falseAlarms: number; precision: number; recall: number; f1: number }>;
   pcaMap: { id: string; pc1: number; pc2: number; fault: number }[];
 };
 

@@ -270,6 +270,27 @@ function App() {
             <p className="muted" style={{ fontSize: 12, margin: '-8px 0 20px' }}>
               Test accuracy on {overview.testSize} readings · {overview.trainSize} training readings, {pct(overview.trainFaultRate)} faults
             </p>
+            {overview.faults && (
+              <section className="card table-wrap">
+                <div className="label">Finding the faults</div>
+                <table>
+                  <thead>
+                    <tr><th>Model</th><th>Caught</th><th>Missed</th><th>False alarms</th><th>Precision</th><th>Recall</th><th>F1</th></tr>
+                  </thead>
+                  <tbody>
+                    {([['neuralNetwork', 'Neural network'], ['knnOriginal', '5-NN (4-D)'], ['knnPca', '5-NN (PCA 2-D)'], ['alwaysNoFault', "Always 'normal'"]] as const).map(([key, label]) => {
+                      const f = overview.faults[key];
+                      return (
+                        <tr key={key}>
+                          <td>{label}</td><td>{f.caught}</td><td>{f.missed}</td><td>{f.falseAlarms}</td>
+                          <td>{pct(f.precision)}</td><td>{pct(f.recall)}</td><td>{pct(f.f1)}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </section>
+            )}
             <section className="card">
               <PcaMap map={overview.pcaMap} />
             </section>

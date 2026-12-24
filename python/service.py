@@ -110,23 +110,42 @@ def similarity(ctx, x, k=S.K):
     }
 
 
+def fault_scores(predicted, truth):
+    """How well the faults themselves are found. Accuracy hides this when faults are rare."""
+    caught = sum(1 for p, t in zip(predicted, truth) if p and t)
+    missed = sum(1 for p, t in zip(predicted, truth) if t and not p)
+    alarms = sum(1 for p, t in zip(predicted, truth) if p and not t)
+    precision = caught / (caught + alarms) if caught + alarms else 0.0
+    recall = caught / (caught + missed) if caught + missed else 0.0
+    f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
+    return {"caught": caught, "missed": missed, "falseAlarms": alarms,
+            "precision": round(precision, 4), "recall": round(recall, 4), "f1": round(f1, 4)}
+
+
+def knn_predictions(vectors, labels, queries, ids, k=S.K):
+    label_of = dict(zip(ids, labels))
+    return [sum(label_of[i] for i, _ in S.topk_heap(q, vectors, ids, k)) * 2 > k for q in queries]
+
+
 def overview(ctx):
     test = S.load_readings(_path("data", "test.csv"))
     labels = [r["fault"] for r in ctx["train"]]
     Zt = [S.standardize(r["x"], ctx["means"], ctx["stds"]) for r in test]
     Yt = [S.project(z, ctx["pca_mean"], ctx["proj"]) for z in Zt]
     tl = [r["fault"] for r in test]
-    nn_acc = sum(int((S.forward(z, ctx["nn"])[2] >= 0.5) == bool(y)) for z, y in zip(Zt, tl)) / len(tl)
+    predictions = {
+        "neuralNetwork": [S.forward(z, ctx["nn"])[2] >= 0.5 for z in Zt],
+        "knnOriginal": knn_predictions(ctx["Z"], labels, Zt, ctx["ids"]),
+        "knnPca": knn_predictions(ctx["Y"], labels, Yt, ctx["ids"]),
+        "alwaysNoFault": [False] * len(tl),
+    }
     return {
         "trainSize": len(ctx["train"]),
         "testSize": len(test),
         "trainFaultRate": round(sum(labels) / len(labels), 4),
-        "accuracy": {
-            "neuralNetwork": round(nn_acc, 4),
-            "knnOriginal": round(S.knn_fault_accuracy(ctx["Z"], labels, Zt, tl, S.topk_heap, ctx["ids"]), 4),
-            "knnPca": round(S.knn_fault_accuracy(ctx["Y"], labels, Yt, tl, S.topk_heap, ctx["ids"]), 4),
-            "alwaysNoFault": round(1 - sum(tl) / len(tl), 4),
-        },
+        "accuracy": {name: round(sum(int(p == bool(t)) for p, t in zip(pred, tl)) / len(tl), 4)
+                     for name, pred in predictions.items()},
+        "faults": {name: fault_scores(pred, tl) for name, pred in predictions.items()},
         "pcaMap": [
             {"id": r["id"], "pc1": round(y[0], 4), "pc2": round(y[1], 4), "fault": r["fault"]}
             for r, y in zip(ctx["train"], ctx["Y"])

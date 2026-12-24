@@ -27,6 +27,16 @@ Measured on the 400-reading test set:
 | 5-NN, after PCA to 2-D | 87.5% |
 | Baseline: always predict "no fault" | 89.5% |
 
+Only 42 of the 400 test readings are faults, so accuracy alone flatters every model. On the faults themselves:
+
+| Model | Faults caught (of 42) | False alarms | Precision | Recall | F1 |
+|---|---|---|---|---|---|
+| Neural network | 33 | 5 | 87% | 79% | 0.83 |
+| 5-NN, original 4-D space | 29 | 6 | 83% | 69% | 0.75 |
+| 5-NN, after PCA to 2-D | 11 | 19 | 37% | 26% | 0.31 |
+
+For a factory a missed fault usually costs more than a false alarm, and the network still misses 9 at its 0.5 threshold.
+
 Compressing to 2-D keeps on average only 1.6 of the 5 true nearest neighbours for the query readings (32%), which is why k-NN drops below the baseline in PCA space.
 
 ## Highlights

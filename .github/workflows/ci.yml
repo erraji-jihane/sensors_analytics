@@ -23,6 +23,15 @@ jobs:
         run: |
           echo '{"action":"predict","reading":{"temperature":67.7,"vibration":3.56,"pressure":6.08,"rpm":2225}}' \
             | python3 python/service.py | grep -q '"probability": 0.313'
+      - name: Overview scores add up
+        run: |
+          echo '{"action":"overview"}' | python3 python/service.py | python3 -c '
+          import json, sys
+          o = json.load(sys.stdin)
+          for name, f in o["faults"].items():
+              wrong = f["missed"] + f["falseAlarms"]
+              assert abs(1 - wrong / o["testSize"] - o["accuracy"][name]) < 1e-3, name
+          '
       - name: Readings outside the training range are flagged
         run: |
           echo '{"action":"predict","reading":{"temperature":0,"vibration":3.56,"pressure":6.08,"rpm":2225}}' \
