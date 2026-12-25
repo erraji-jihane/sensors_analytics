@@ -1,6 +1,6 @@
 # Sensor Analytics — Dashboard
 
-React + TypeScript dashboard for the sensor analytics pipeline. See the [project README](../ReadMe.md) for the full picture.
+React + TypeScript dashboard (built with Vite) for the sensor analytics pipeline. See the [project README](../ReadMe.md) for the full picture.
 
 ```bash
 npm install

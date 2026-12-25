@@ -3,7 +3,7 @@ import axios from 'axios';
 // Production (Vercel) serves the API from the same site, so requests use relative
 // URLs. Locally, `npm start` talks to the Express server in server/ on port 3001.
 export const API_URL =
-  process.env.REACT_APP_API_URL ?? (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:3001');
+  import.meta.env.REACT_APP_API_URL ?? (import.meta.env.PROD ? '' : 'http://localhost:3001');
 
 export type Reading = { temp: number; vib: number; press: number; rpm: number };
 

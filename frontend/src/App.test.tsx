@@ -1,10 +1,11 @@
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
+import { expect, test, vi } from 'vitest';
 import App from './App';
 
-// Keep the test offline and independent of ESM-only chart/HTTP packages.
-jest.mock('./api', () => ({}));
-jest.mock('recharts', () => ({}));
+// Keep the test offline and independent of the chart and HTTP packages.
+vi.mock('./api', () => ({}));
+vi.mock('recharts', () => ({}));
 
 test('renders the dashboard navigation and input form', () => {
   render(<App />);
